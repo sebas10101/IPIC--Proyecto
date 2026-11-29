@@ -1,6 +1,5 @@
 using IPIC.Application.Auth.Login;
 using IPIC.Application.Auth.Logout;
-using IPIC.Application.Auth.RegisterStudent;
 using IPIC.WebAPI.Extensions;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -12,11 +11,6 @@ namespace IPIC.WebAPI.Controllers;
 [Route("api/[controller]")]
 public sealed class AuthController(ISender sender) : ControllerBase
 {
-    [HttpPost("register")]
-    [AllowAnonymous]
-    public async Task<IActionResult> Register([FromBody] RegisterStudentCommand command, CancellationToken ct) =>
-        StatusCode(StatusCodes.Status201Created, await sender.Send(command, ct));
-
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginCommand command, CancellationToken ct) =>

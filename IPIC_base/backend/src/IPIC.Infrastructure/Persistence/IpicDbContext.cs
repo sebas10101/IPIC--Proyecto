@@ -8,7 +8,6 @@ public sealed class IpicDbContext(DbContextOptions<IpicDbContext> options) : DbC
     public DbSet<Student> Students => Set<Student>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Attendance> Attendances => Set<Attendance>();
-    public DbSet<IncidentResolution> IncidentResolutions => Set<IncidentResolution>();
 
     protected override void OnModelCreating(ModelBuilder model)
     {

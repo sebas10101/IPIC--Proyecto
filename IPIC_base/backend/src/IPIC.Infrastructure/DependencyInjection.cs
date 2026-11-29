@@ -4,7 +4,6 @@ using IPIC.Domain.Repositories;
 using IPIC.Infrastructure.Hosting;
 using IPIC.Infrastructure.Persistence;
 using IPIC.Infrastructure.Readers;
-using IPIC.Infrastructure.Reports;
 using IPIC.Infrastructure.Repositories;
 using IPIC.Infrastructure.Security;
 using IPIC.Infrastructure.Seed;
@@ -29,10 +28,6 @@ public static class DependencyInjection
         services.AddSingleton<ISchoolClock, SchoolClock>();
         services.AddSingleton<IReaderStatusService, ReaderStatusService>();
         services.AddSingleton<IAppEnvironment, HostAppEnvironment>();
-
-        // Un exportador por formato.
-        services.AddSingleton<IAttendanceReportExporter, PdfAttendanceReportExporter>();
-        services.AddSingleton<IAttendanceReportExporter, ExcelAttendanceReportExporter>();
 
         return services;
     }
@@ -63,7 +58,6 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, EfUserRepository>();
         services.AddScoped<IStudentRepository, EfStudentRepository>();
         services.AddScoped<IAttendanceRepository, EfAttendanceRepository>();
-        services.AddScoped<IIncidentResolutionRepository, EfIncidentResolutionRepository>();
 
         services.AddScoped<DemoDataSeeder>();
     }
@@ -74,9 +68,5 @@ public static class DependencyInjection
         services.AddSingleton<ISessionTokenGenerator, JwtSessionTokenGenerator>();
         services.AddSingleton<ITokenRevocationStore, InMemoryTokenRevocationStore>();
         services.AddSingleton<ILoginAttemptTracker, InMemoryLoginAttemptTracker>();
-
-        services.AddSingleton<QrTokenService>();
-        services.AddSingleton<IQrTokenGenerator>(p => p.GetRequiredService<QrTokenService>());
-        services.AddSingleton<IQrTokenValidator>(p => p.GetRequiredService<QrTokenService>());
     }
 }

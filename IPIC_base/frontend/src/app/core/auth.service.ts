@@ -3,7 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api.config';
-import { LoginResponse, RegisterRequest, RegisteredStudent, Session } from './models';
+import { LoginResponse, Session } from './models';
 
 const STORAGE_KEY = 'ipic_session';
 const ROLE_CLAIMS = ['role', 'http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
@@ -24,10 +24,10 @@ export class AuthService {
   readonly fullName = computed(() => this._session()?.fullName ?? '');
 
   // Solo valida con el backend; la sesión se guarda con startSession().
-  // El perfil (rol) lo determina la cuenta en la base de datos: ya no se pide en el formulario.
-  login(username: string, password: string): Observable<Session> {
+  // El backend compara usuario, contraseña y perfil con los datos registrados (historias 01 y 02).
+  login(username: string, password: string, profile: string): Observable<Session> {
     return this.http
-      .post<LoginResponse>(`${API_URL}/api/Auth/login`, { username, password })
+      .post<LoginResponse>(`${API_URL}/api/Auth/login`, { username, password, profile })
       .pipe(
         map((res) => {
           const payload = this.decode(res.token);
@@ -39,11 +39,6 @@ export class AuthService {
           } satisfies Session;
         })
       );
-  }
-
-  // Registro público de un alumno nuevo (crea el alumno y su cuenta).
-  register(body: RegisterRequest): Observable<RegisteredStudent> {
-    return this.http.post<RegisteredStudent>(`${API_URL}/api/Auth/register`, body);
   }
 
   startSession(session: Session): void {
@@ -65,7 +60,7 @@ export class AuthService {
     return true;
   }
 
-  // Cierre de sesión seguro: se invalida el token en el servidor y se borran los datos temporales.
+  // Se invalida el token en el servidor y se borran los datos temporales.
   // replaceUrl evita que el botón Atrás regrese a una vista protegida (además del guard de rutas).
   logout(): void {
     const token = this.token();

@@ -7,11 +7,7 @@ public enum DashboardKind
     Student = 2
 }
 
-public sealed record MenuOption(string Key, string Label, string Route);
-
 public sealed record RoleDefinition(
     string Name,
     string Description,
-    IReadOnlyList<MenuOption> Menu,
-    DashboardKind Dashboard = DashboardKind.None,
-    int TrendDays = 0);
+    DashboardKind Dashboard = DashboardKind.None);

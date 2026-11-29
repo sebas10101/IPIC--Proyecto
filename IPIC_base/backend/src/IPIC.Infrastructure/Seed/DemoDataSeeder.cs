@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace IPIC.Infrastructure.Seed;
 
-/// <summary>Carga alumnos y usuarios de ejemplo solo en tablas vacías. La asistencia NO se siembra: arranca vacía.</summary>
-public sealed class DemoDataSeeder(IpicDbContext db, IPasswordHasher hasher)
+/// <summary>Carga alumnos, usuarios y algo de asistencia de ejemplo solo en tablas vacías.</summary>
+public sealed class DemoDataSeeder(IpicDbContext db, IPasswordHasher hasher, ISchoolClock clock)
 {
     public static readonly Guid JuanId = Guid.Parse("11111111-1111-1111-1111-111111111111");
     public static readonly Guid AnaId = Guid.Parse("22222222-2222-2222-2222-222222222222");
@@ -42,6 +42,13 @@ public sealed class DemoDataSeeder(IpicDbContext db, IPasswordHasher hasher)
         if (!await db.Users.AnyAsync(ct))
         {
             db.Users.AddRange(BuildUsers());
+            await db.SaveChangesAsync(ct);
+        }
+
+        // Sin lector de QR en esta versión, la asistencia de ejemplo es lo que muestran los paneles (historia 03).
+        if (!await db.Attendances.AnyAsync(ct))
+        {
+            db.Attendances.AddRange(BuildAttendance());
             await db.SaveChangesAsync(ct);
         }
     }
@@ -126,9 +133,53 @@ public sealed class DemoDataSeeder(IpicDbContext db, IPasswordHasher hasher)
             new() { Id = 4, FullName = "Lector Puerta 1",
                     Username = "lector_puerta1", PasswordHash = demoHash, Role = RoleNames.ScannerDevice },
             new() { Id = 5, StudentId = AnaId, FullName = "Ana Martínez",
-                    Username = "ana_alumna", PasswordHash = demoHash, Role = RoleNames.Alumno },
-            new() { Id = 6, FullName = "Pedro Salinas",
-                    Username = "pedro_prefecto", PasswordHash = demoHash, Role = RoleNames.Prefecto }
+                    Username = "ana_alumna", PasswordHash = demoHash, Role = RoleNames.Alumno }
         };
     }
+
+    private List<Attendance> BuildAttendance()
+    {
+        var records = new List<Attendance>();
+        var today = clock.LocalToday;
+
+        // Últimos 5 días hábiles de Juan y Ana (un día Juan llega tarde).
+        var day = today.AddDays(-1);
+        var written = 0;
+        while (written < 5)
+        {
+            if (!IsWeekend(day))
+            {
+                AddDay(records, JuanId, day, written == 2 ? new TimeOnly(7, 40) : new TimeOnly(6, 55), new TimeOnly(14, 5));
+                AddDay(records, AnaId, day, new TimeOnly(6, 50), new TimeOnly(14, 0));
+                written++;
+            }
+            day = day.AddDays(-1);
+        }
+
+        // Hoy (solo si es día hábil y ya pasó la hora): Juan y los primeros alumnos activos ya entraron.
+        var now = TimeOnly.FromDateTime(clock.LocalNow);
+        if (!IsWeekend(today) && now >= new TimeOnly(7, 0))
+        {
+            records.Add(Movement(JuanId, AttendanceType.Entry, today, new TimeOnly(6, 58)));
+
+            for (var n = 1; n <= 8; n++)
+            {
+                var studentId = Guid.Parse($"00000000-0000-0000-0000-{n:D12}");
+                records.Add(Movement(studentId, AttendanceType.Entry, today, new TimeOnly(6, 45).AddMinutes(n * 2)));
+            }
+        }
+
+        return records;
+    }
+
+    private static bool IsWeekend(DateOnly day) => day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+
+    private void AddDay(List<Attendance> records, Guid studentId, DateOnly day, TimeOnly entry, TimeOnly exit)
+    {
+        records.Add(Movement(studentId, AttendanceType.Entry, day, entry));
+        records.Add(Movement(studentId, AttendanceType.Exit, day, exit));
+    }
+
+    private Attendance Movement(Guid studentId, AttendanceType type, DateOnly day, TimeOnly time) =>
+        new(studentId, type, clock.ToUtc(day.ToDateTime(time)), AttendanceSource.Qr);
 }

@@ -15,7 +15,7 @@ public sealed class GetDashboardHandler(ISender sender) : IRequestHandler<GetDas
 
         return role?.Dashboard switch
         {
-            DashboardKind.Staff => await sender.Send(new GetStaffDashboardQuery(role.Name, role.TrendDays), cancellationToken),
+            DashboardKind.Staff => await sender.Send(new GetStaffDashboardQuery(role.Name), cancellationToken),
             DashboardKind.Student => await sender.Send(new GetStudentDashboardQuery(query.StudentId), cancellationToken),
             _ => throw new BusinessException("Tu perfil no tiene un panel asignado. Solicita asistencia al administrador.", 403)
         };
