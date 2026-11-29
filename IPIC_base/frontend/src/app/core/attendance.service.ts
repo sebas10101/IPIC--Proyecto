@@ -2,20 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { API_URL } from './api.config';
-import { AttendanceItem, AttendanceRecord, QrResponse, StudentProfile } from './models';
+import { AttendanceItem, AttendanceRecord } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AttendanceService {
   private readonly http = inject(HttpClient);
-
-  getMyQr(): Observable<QrResponse> {
-    return this.http.get<QrResponse>(`${API_URL}/api/v1/qr`);
-  }
-
-  // Datos escolares del alumno con sesión iniciada.
-  getMyProfile(): Observable<StudentProfile> {
-    return this.http.get<StudentProfile>(`${API_URL}/api/v1/me/profile`);
-  }
 
   // Devuelve los movimientos del alumno (últimos 30 días), del más reciente al más antiguo.
   getMyHistory(): Observable<AttendanceItem[]> {

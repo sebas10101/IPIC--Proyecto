@@ -2,8 +2,6 @@ using System.Reflection;
 using FluentValidation;
 using IPIC.Application.Common;
 using IPIC.Application.AttendanceRecords.Shared;
-using IPIC.Application.Incidents.Detection;
-using IPIC.Application.Reports.Shared;
 using IPIC.Application.Students.Shared;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,13 +20,6 @@ public static class DependencyInjection
 
         services.AddScoped<IAttendanceRecordReader, AttendanceRecordReader>();
         services.AddScoped<ITodayMovementsReader, TodayMovementsReader>();
-        services.AddScoped<IAttendanceReportBuilder, AttendanceReportBuilder>();
-
-        // Detección de incidencias: una regla por criterio. El orden de registro es el orden de evaluación.
-        services.AddScoped<IIncidentRule, AbsenceRule>();
-        services.AddScoped<IIncidentRule, FrequentLateRule>();
-        services.AddScoped<IIncidentRule, UnusualRecordRule>();
-        services.AddScoped<IIncidentDetector, IncidentDetector>();
 
         return services;
     }
