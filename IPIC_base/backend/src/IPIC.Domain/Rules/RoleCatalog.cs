@@ -1,56 +1,24 @@
 namespace IPIC.Domain.Rules;
 
 /// <summary>
-/// Catálogo de perfiles: menú y tipo de panel (historias 03, 04 y 17).
-/// Para agregar un perfil basta con añadir una entrada en All.
+/// Catálogo de perfiles y tipo de panel de cada uno (historia 03).
+/// Un rol que no aparece aquí no tiene panel y no recibe permisos adicionales.
 /// </summary>
 public static class RoleCatalog
 {
     public static IReadOnlyList<RoleDefinition> All { get; } =
     [
         new(RoleNames.Administrativo,
-            "Administra alumnos, historial, incidencias, reportes y usuarios.",
-            [
-                new("dashboard", "Dashboard", "/panel/dashboard"),
-                new("alumnos", "Alumnos", "/panel/alumnos"),
-                new("historial", "Historial", "/panel/historial"),
-                new("registro-manual", "Registro manual", "/panel/registro-manual"),
-                new("incidencias", "Incidencias", "/panel/incidencias"),
-                new("reportes", "Reportes", "/panel/reportes"),
-                new("usuarios", "Usuarios", "/panel/usuarios")
-            ],
-            DashboardKind.Staff, TrendDays: 7),
-        new(RoleNames.Prefecto,
-            "Consulta alumnos e historial, registra movimientos manuales y atiende incidencias.",
-            [
-                new("dashboard", "Dashboard", "/panel/dashboard"),
-                new("alumnos", "Alumnos", "/panel/alumnos"),
-                new("historial", "Historial", "/panel/historial"),
-                new("registro-manual", "Registro manual", "/panel/registro-manual"),
-                new("incidencias", "Incidencias", "/panel/incidencias")
-            ],
-            DashboardKind.Staff, TrendDays: 7),
+            "Consulta indicadores y usa las herramientas de gestión autorizadas.",
+            DashboardKind.Staff),
         new(RoleNames.Directivo,
-            "Consulta indicadores, incidencias y reportes.",
-            [
-                new("dashboard", "Dashboard", "/panel/dashboard"),
-                new("alumnos", "Alumnos", "/panel/alumnos"),
-                new("historial", "Historial", "/panel/historial"),
-                new("incidencias", "Incidencias", "/panel/incidencias"),
-                new("reportes", "Reportes", "/panel/reportes")
-            ],
-            DashboardKind.Staff, TrendDays: 30),
+            "Consulta los indicadores generales.",
+            DashboardKind.Staff),
         new(RoleNames.Alumno,
-            "Consulta su credencial QR, su estado y su historial.",
-            [
-                new("inicio", "Inicio", "/alumno/inicio"),
-                new("credencial", "Credencial", "/alumno/credencial"),
-                new("historial", "Historial", "/alumno/historial")
-            ],
+            "Consulta su estado y su historial.",
             DashboardKind.Student),
         new(RoleNames.ScannerDevice,
-            "Dispositivo lector de QR en la puerta.",
-            [new("lector", "Lector", "/lector")])
+            "Dispositivo lector de la puerta (envía su señal de vida).")
     ];
 
     public static RoleDefinition? Find(string? role) =>

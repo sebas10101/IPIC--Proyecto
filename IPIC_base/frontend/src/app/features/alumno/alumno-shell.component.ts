@@ -51,9 +51,7 @@ export class AlumnoShellComponent implements OnInit, OnDestroy {
 
   readonly nav = [
     { path: 'inicio', label: 'Inicio' },
-    { path: 'credencial', label: 'Mi credencial' },
     { path: 'historial', label: 'Mi historial' },
-    { path: 'datos', label: 'Mis datos' },
   ];
 
   private timer?: ReturnType<typeof setInterval>;

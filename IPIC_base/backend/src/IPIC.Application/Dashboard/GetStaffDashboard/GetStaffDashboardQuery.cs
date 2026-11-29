@@ -3,4 +3,4 @@ using MediatR;
 
 namespace IPIC.Application.Dashboard.GetStaffDashboard;
 
-public sealed record GetStaffDashboardQuery(string Role, int TrendDays) : IRequest<DashboardDto>;
+public sealed record GetStaffDashboardQuery(string Role) : IRequest<DashboardDto>;

@@ -11,11 +11,6 @@ export interface Session {
   username: string;
 }
 
-export interface QrResponse {
-  qrToken: string;
-  expiresInSeconds: number;
-}
-
 export interface AttendanceRecord {
   studentId: string;
   studentName: string;
@@ -27,35 +22,32 @@ export interface AttendanceItem extends AttendanceRecord {
   scanDate: Date;
 }
 
-export interface StudentProfile {
-  studentId: string;
-  matricula: string;
-  fullName: string;
-  username: string;
-  specialty: string;
-  semester: number;
-  group: string;
-  status: string;
-  tutorPhone: string | null;
-  institutionalEmail: string | null;
+export interface ReaderStatus {
+  connected: boolean;
+  deviceName: string | null;
+  lastSeenUtc: string | null;
+  message: string;
 }
 
-export interface RegisterRequest {
-  fullName: string;
-  username: string;
-  password: string;
+export interface SpecialtyStat {
   specialty: string;
-  semester: number;
-  group: string;
-  tutorPhone: string;
-  institutionalEmail: string;
+  total: number;
+  present: number;
 }
 
-export interface RegisteredStudent {
-  matricula: string;
-  fullName: string;
-  username: string;
-  specialty: string;
-  semester: number;
-  group: string;
+// Respuesta de GET /api/v1/dashboard para Administrativo y Directivo.
+export interface DashboardData {
+  role: string;
+  date: string;
+  totalActiveStudents: number;
+  presentToday: number;
+  insideNow: number;
+  exitedToday: number;
+  lateToday: number;
+  absentToday: number;
+  absencesFinal: boolean;
+  hasData: boolean;
+  message: string | null;
+  reader: ReaderStatus;
+  bySpecialty: SpecialtyStat[];
 }

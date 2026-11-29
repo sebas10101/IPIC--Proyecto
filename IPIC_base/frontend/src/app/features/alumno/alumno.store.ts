@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { AttendanceService } from '../../core/attendance.service';
 import { AuthService } from '../../core/auth.service';
-import { AttendanceItem, StudentProfile } from '../../core/models';
+import { AttendanceItem } from '../../core/models';
 
 // Hora límite de entrada: después de esta hora cuenta como retardo.
 // Ajusta estos valores al horario real de la preparatoria.
@@ -19,32 +19,8 @@ export class AlumnoStore {
   private readonly attendance = inject(AttendanceService);
 
   readonly history = signal<AttendanceItem[]>([]);
-  readonly profile = signal<StudentProfile | null>(null);
   readonly loading = signal(false);
   readonly error = signal('');
-
-  readonly iniciales = computed(() => {
-    const parts = this.auth.fullName().trim().split(/\s+/).filter(Boolean);
-    return parts
-      .slice(0, 2)
-      .map((p) => p[0].toUpperCase())
-      .join('');
-  });
-
-  // Datos escolares que vienen de la base de datos (GET /api/v1/me/profile).
-  readonly perfil = computed(() => {
-    const p = this.profile();
-    return {
-      nombre: p?.fullName ?? this.auth.fullName(),
-      usuario: p?.username ?? this.auth.session()?.username ?? '',
-      matricula: p?.matricula ?? null,
-      especialidad: p?.specialty ?? null,
-      semestre: p ? `${p.semester}°` : null,
-      grupo: p?.group ?? null,
-      telefonoTutor: p?.tutorPhone ?? null,
-      correo: p?.institutionalEmail ?? null,
-    };
-  });
 
   private readonly hoy = computed(() => {
     const today = new Date().toDateString();
@@ -105,19 +81,8 @@ export class AlumnoStore {
     return conEntrada === 0 ? null : Math.round((cerrados / conEntrada) * 100);
   });
 
-  loadProfile(): void {
-    this.attendance.getMyProfile().subscribe({
-      next: (p) => this.profile.set(p),
-      error: () => {
-        // Si falla, "Mis datos" muestra "No disponible"; se reintenta en la siguiente actualización.
-      },
-    });
-  }
-
   // silent = true: actualización en segundo plano (sin spinner ni mensajes de error).
   load(silent = false): void {
-    if (!this.profile()) this.loadProfile();
-
     if (!silent) {
       this.loading.set(true);
       this.error.set('');
